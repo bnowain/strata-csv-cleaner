@@ -21,7 +21,11 @@ def clean(stream) -> list[dict]:
         for i, col in enumerate(header):
             rec[col] = row[i].strip() if i < len(row) else None
         if len(row) > len(header):
-            rec["_extra"] = [c.strip() for c in row[len(header):]]
+            extra = [c.strip() for c in row[len(header):]]
+            while extra and extra[-1] == "":
+                extra.pop()  # trailing empty fields are ragged noise, not data
+            if extra:
+                rec["_extra"] = extra
         out.append(rec)
     return out
 
